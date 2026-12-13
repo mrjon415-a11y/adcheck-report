@@ -28,6 +28,17 @@
   label.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
   input[type=text]{padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px}
   .hidden{display:none} .sample-tag{background:#fff3cd;border:1px solid #e6cf7a;border-radius:8px;padding:8px 12px;font-size:14px}
+  .pro-badge{background:var(--accent);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;vertical-align:middle}
+  .free-footer{color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line);padding-top:10px;margin-top:16px}
+  .logo-text{font-size:20px;font-weight:800;color:var(--accent2);letter-spacing:.02em}
+  input:disabled{background:#eef2f5;color:var(--muted);cursor:not-allowed}
+  .lock-note{font-size:13px;color:var(--muted)}
+  .pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+  .plan{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fbfdff}
+  .plan.featured{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .plan .price{font-size:26px;font-weight:800;margin:6px 0}
+  .plan ul{margin:8px 0 14px;padding-left:18px;color:#33475c;line-height:1.6}
+  button:disabled{background:#b9ccd8;cursor:not-allowed}
   footer{color:var(--muted);font-size:13px;padding:10px 20px 34px;max-width:980px;margin:0 auto;line-height:1.6}
   @media print{header,.no-print{display:none}body{background:#fff}.card{border:0;padding:6px 0}.wrap{padding:0}}
 </style>
@@ -52,15 +63,29 @@
     </div>
     <p class="muted"><strong>How to export:</strong> Ads Manager → select date range → Columns: Performance (include Amount spent, Impressions, Frequency, Link clicks, CTR, Results, Cost per result) → Export → Export table data (.csv).</p>
     <div class="row">
-      <label>Report prepared by <input type="text" id="brand" placeholder="Your name / agency (optional)"></label>
-      <label>Client / account <input type="text" id="client" placeholder="Client name (optional)"></label>
+      <label>Agency / prepared by <span class="pro-badge">Pro</span><br><input type="text" id="brand" placeholder="Your name / agency" disabled></label>
+      <label>Client / account <span class="pro-badge">Pro</span><br><input type="text" id="client" placeholder="Client name" disabled></label>
+      <label>Logo text <span class="pro-badge">Pro</span><br><input type="text" id="logoText" placeholder="e.g. YOUR AGENCY" disabled></label>
     </div>
+    <p class="lock-note" id="lockNote">White-label fields are a Pro feature. Free reports include a “Made with AdCheck Report (free)” footer. Unlock Pro below with your license key.</p>
     <p id="error" style="color:var(--high);font-weight:600"></p>
+  </div>
+
+  <div class="card no-print" id="licenseCard">
+    <h2 style="margin-top:0">2. Unlock Pro <span class="pro-badge hidden" id="proBadge">Pro active</span></h2>
+    <div class="row">
+      <input type="text" id="licenseKey" placeholder="ADCHECK-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" style="min-width:260px">
+      <button id="unlockBtn">Unlock Pro</button>
+      <button class="secondary hidden" id="removeKeyBtn">Remove key</button>
+    </div>
+    <p class="muted" id="licenseStatus">Have a Pro license key from Polar? Paste it here to remove the free footer and enable white-label fields.</p>
+    <p class="muted">Honest note: in this version the key is checked <strong>locally in your browser</strong> (format check only, stored on this device) — it is not verified against a server yet, so keep your key private.</p>
   </div>
 
   <div id="report" class="hidden">
     <div class="card">
       <p id="sampleTag" class="sample-tag hidden">This report uses <strong>sample data</strong> for demonstration — not a real ad account.</p>
+      <div class="logo-text hidden" id="reportLogo"></div>
       <h2 id="reportTitle" style="margin:4px 0">Meta Ads Audit Report</h2>
       <p class="muted" id="reportMeta"></p>
       <div class="row" style="align-items:flex-end;gap:26px">
@@ -69,6 +94,7 @@
       </div>
       <div class="kpis" id="kpis"></div>
       <div id="findings"></div>
+      <p class="free-footer" id="freeFooter">Made with AdCheck Report (free)</p>
     </div>
 
     <div class="card">
@@ -84,6 +110,46 @@
       <p class="muted">Use your browser's print dialog and choose “Save as PDF” to send this report to a client.</p>
     </div>
   </div>
+
+  <div class="card no-print" id="pricing">
+    <h2 style="margin-top:0">Pricing</h2>
+    <div class="pricing">
+      <div class="plan">
+        <strong>Free</strong>
+        <div class="price">$0</div>
+        <ul>
+          <li>Full CSV audit + sample report</li>
+          <li>Wasted spend, fatigue, outliers, score</li>
+          <li>Pixel/CAPI checklist</li>
+          <li>“Made with AdCheck Report (free)” footer</li>
+        </ul>
+        <button class="secondary" disabled>Current plan</button>
+      </div>
+      <div class="plan featured">
+        <strong>Pro monthly</strong> <span class="pro-badge">Pro</span>
+        <div class="price">$12<span class="muted">/month</span></div>
+        <ul>
+          <li>Everything in Free</li>
+          <li>No free footer on reports</li>
+          <li>White-label: agency, client &amp; logo text</li>
+          <li>License key delivered by Polar</li>
+        </ul>
+        <button disabled>Checkout opening soon</button>
+      </div>
+      <div class="plan">
+        <strong>Pro yearly</strong> <span class="pro-badge">Pro</span>
+        <div class="price">$99<span class="muted">/year</span></div>
+        <ul>
+          <li>Everything in Pro monthly</li>
+          <li>Two months free vs monthly</li>
+          <li>White-label reports all year</li>
+          <li>License key delivered by Polar</li>
+        </ul>
+        <button disabled>Checkout opening soon</button>
+      </div>
+    </div>
+    <p class="muted">Checkout is not open yet — Pro plans will be sold through Polar once payout setup is complete. No payment is taken on this page.</p>
+  </div>
 </div>
 <footer>
   AdCheck Report is an independent tool and is not affiliated with or endorsed by Meta Platforms, Inc.
@@ -95,6 +161,70 @@
 const $ = id => document.getElementById(id);
 const drop = $('drop'), fileInput = $('file');
 let isSample = false;
+let lastRows = null;
+
+// ---------- Pro license gate (local format check, stored on this device) ----------
+const LICENSE_STORAGE_KEY = 'adcheck_license_key';
+const BRAND_STORAGE_KEY = 'adcheck_white_label';
+function storedKey(){ try { return localStorage.getItem(LICENSE_STORAGE_KEY) || ''; } catch(e){ return ''; } }
+function isPro(){ return AdCheck.isValidLicenseKey(storedKey()); }
+
+function applyProState(){
+  const pro = isPro();
+  ['brand','client','logoText'].forEach(id => { $(id).disabled = !pro; });
+  $('lockNote').classList.toggle('hidden', pro);
+  $('proBadge').classList.toggle('hidden', !pro);
+  $('removeKeyBtn').classList.toggle('hidden', !pro);
+  $('unlockBtn').classList.toggle('hidden', pro);
+  $('licenseKey').classList.toggle('hidden', pro);
+  $('freeFooter').classList.toggle('hidden', pro);
+  if (pro) $('licenseStatus').textContent = 'Pro is active on this device. White-label fields are unlocked and the free footer is removed.';
+  updateBranding();
+}
+
+$('unlockBtn').addEventListener('click', () => {
+  const key = $('licenseKey').value.trim();
+  if (!AdCheck.isValidLicenseKey(key)) {
+    $('licenseStatus').textContent = 'That key does not look right. Pro keys start with ADCHECK (for example ADCHECK-XXXX-XXXX-XXXX). Check for typos and try again.';
+    return;
+  }
+  try { localStorage.setItem(LICENSE_STORAGE_KEY, key.toUpperCase()); } catch(e){}
+  $('licenseKey').value = '';
+  applyProState();
+});
+$('removeKeyBtn').addEventListener('click', () => {
+  try { localStorage.removeItem(LICENSE_STORAGE_KEY); } catch(e){}
+  $('licenseStatus').textContent = 'Key removed from this device. You are back on the free plan.';
+  applyProState();
+});
+
+// Persist white-label fields locally (Pro only takes effect on the report)
+['brand','client','logoText'].forEach(id => $(id).addEventListener('input', () => {
+  try { localStorage.setItem(BRAND_STORAGE_KEY, JSON.stringify({
+    brand: $('brand').value, client: $('client').value, logoText: $('logoText').value })); } catch(e){}
+  updateBranding();
+}));
+try {
+  const saved = JSON.parse(localStorage.getItem(BRAND_STORAGE_KEY) || '{}');
+  if (saved.brand) $('brand').value = saved.brand;
+  if (saved.client) $('client').value = saved.client;
+  if (saved.logoText) $('logoText').value = saved.logoText;
+} catch(e){}
+
+function updateBranding(){
+  const pro = isPro();
+  const brand = pro ? $('brand').value.trim() : '';
+  const client = pro ? $('client').value.trim() : '';
+  const logo = pro ? $('logoText').value.trim() : '';
+  $('reportLogo').textContent = logo;
+  $('reportLogo').classList.toggle('hidden', !logo);
+  $('reportTitle').textContent = 'Meta Ads Audit Report' + (client ? ' — ' + client : '');
+  if (lastRows !== null) {
+    $('reportMeta').textContent = (brand ? 'Prepared by ' + brand + ' · ' : '') +
+      new Date().toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'}) +
+      ' · ' + lastRows + ' rows analysed · data processed locally in your browser';
+  }
+}
 
 drop.addEventListener('click', () => fileInput.click());
 drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('drag'); });
@@ -120,11 +250,8 @@ function render(csvText){
   const t = report.totals, m = AdCheck.money;
   $('report').classList.remove('hidden');
   $('sampleTag').classList.toggle('hidden', !isSample);
-  const brand = $('brand').value.trim(), client = $('client').value.trim();
-  $('reportTitle').textContent = 'Meta Ads Audit Report' + (client ? ' — ' + client : '');
-  $('reportMeta').textContent = (brand ? 'Prepared by ' + brand + ' · ' : '') +
-    new Date().toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'}) +
-    ' · ' + t.rows + ' rows analysed · data processed locally in your browser';
+  lastRows = t.rows;
+  updateBranding();
   $('score').textContent = report.score;
   $('score').style.color = report.score >= 75 ? 'var(--good)' : report.score >= 50 ? 'var(--med)' : 'var(--high)';
   $('wasted').textContent = m(report.wastedTotal);
@@ -157,6 +284,7 @@ function updateChecklist(){
     '<div class="finding medium"><h3>Fix: '+esc(c.q)+'</h3><div class="fix">'+esc(c.fix)+'</div></div>').join('');
 }
 updateChecklist();
+applyProState();
 </script>
 </body>
 </html>

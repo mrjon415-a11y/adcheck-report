@@ -1,4 +1,4 @@
-/* AdCheck Report — audit engine v1 (rules-based, no AI, no backend).
+/* AdCheck Report — audit engine v2 (rules-based, no AI, no backend).
    Works in browser (window.AdCheck) and Node (module.exports) for tests.
    Privacy: all parsing happens locally; nothing is uploaded anywhere. */
 (function (root) {
@@ -219,7 +219,17 @@
     return { headers, map, rows, report: audit(rows) };
   }
 
-  const api = { parseCSV, mapColumns, normalizeRows, audit, analyze, CHECKLIST, checklistScore, money };
+  // ---------- Pro license key format check ----------
+  // Polar issues keys with prefix ADCHECK (e.g. ADCHECK-XXXX-XXXX-XXXX).
+  // This is a LOCAL format check only — no server validation in this version,
+  // so it confirms the key looks right, not that a subscription is active.
+  function isValidLicenseKey(key) {
+    if (typeof key !== 'string') return false;
+    const k = key.trim().toUpperCase();
+    return k.length >= 12 && k.startsWith('ADCHECK') && /^[A-Z0-9][A-Z0-9\-_]*$/.test(k);
+  }
+
+  const api = { parseCSV, mapColumns, normalizeRows, audit, analyze, CHECKLIST, checklistScore, money, isValidLicenseKey };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AdCheck = api;
 })(typeof window !== 'undefined' ? window : globalThis);

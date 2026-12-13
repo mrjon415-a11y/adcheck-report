@@ -1,4 +1,6 @@
-# AdCheck Report — MVP v1 prototype
+# AdCheck Report — MVP v2 (Pro license gate)
+
+Live (free hosting): https://mrjon415-a11y.github.io/adcheck-report/
 
 Meta Ads Audit Report Generator. User uploads a Meta Ads Manager CSV export,
 the tool audits it **entirely in the browser** (no backend, no Meta API, no
@@ -37,24 +39,38 @@ Deploy-ready as-is on Cloudflare Pages / GitHub Pages (static files only).
   budget fragmentation, winner concentration.
 - Structure score 0–100, KPI tiles, per-finding fix lines.
 - Pixel/CAPI checklist: 6 questions, tracking score, fix text per gap.
-- Optional "prepared by" / client name on the report (basic white-label).
+- **Free tier:** full sample report + CSV audit; report carries a
+  "Made with AdCheck Report (free)" footer; white-label fields locked.
+- **Pro gate (v2):** license key input (Polar keys, prefix `ADCHECK`,
+  format-checked locally, stored in `localStorage`). Unlocked: free footer
+  removed, white-label fields enabled (agency/prepared-by, client name,
+  logo text shown on report header), "Pro active" badge. Key can be removed.
+  Honest limit stated in UI: validation is a local format check only, not
+  server-verified yet.
+- **Pricing section:** Free / Pro $12/month / Pro $99/year with disabled
+  "Checkout opening soon" buttons — Polar products exist but are private
+  until payout setup, so no checkout link is shown yet (no fake links).
 - Print stylesheet → browser Print → Save as PDF.
 - Privacy: data never leaves the browser (no network calls except loading
   the sample CSV from the same site).
-- Tests: 17/17 Node checks pass on sample data (totals, wasted spend
-  $252.10 of $1,843.30, findings, quoted-field parsing, garbage input).
+- Tests: Node checks pass on sample data (totals, wasted spend
+  $252.10 of $1,843.30, findings, quoted-field parsing, garbage input)
+  plus license-key format checks added in v2. Run `node test.js`.
   Local server smoke test: index/app.js/sample all HTTP 200; JS syntax OK.
-  Note: no headless browser was available on the VM, so visual rendering
-  was not screenshot-verified — open it once in a real browser to eyeball.
 
-## Honest limits of v1
+## Honest limits of v2
 
 - Rules-based only — no AI insights, no Meta API, no live account data.
 - One CSV at a time; no month-vs-month comparison or saved history yet.
 - Currency shown as $ regardless of account currency.
 - Checklist is self-reported (user ticks from Events Manager), not an
   automatic URL/pixel scan.
-- No free/Pro gate or license check yet — everyone gets everything.
+- License check is local format validation only (no backend): it confirms
+  a key looks like a Polar `ADCHECK...` key, not that a subscription is
+  active. Server validation (e.g. Cloudflare Worker + Polar API) is a
+  later step; the UI says this plainly.
+- Checkout buttons are disabled ("opening soon") until Polar payout setup
+  is done and products are made public.
 
 ## What's next (in plan order)
 
