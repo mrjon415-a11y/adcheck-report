@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdCheck Report — Meta Ads Audit Report Generator</title>
+<style>
+  :root{--ink:#14202e;--muted:#5b6b7c;--accent:#0e7c86;--accent2:#0a5c64;--bg:#f4f7f9;--card:#fff;--line:#dde6ec;--high:#c0392b;--med:#d4820a;--low:#5b6b7c;--good:#1e8449}
+  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(135deg,#0d2b3e,#0e7c86);color:#fff;padding:28px 20px}
+  header h1{margin:0 0 6px;font-size:28px} header p{margin:0;opacity:.92;max-width:760px;line-height:1.5}
+  .wrap{max-width:980px;margin:0 auto;padding:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+  .drop{border:2px dashed #b9ccd8;border-radius:12px;padding:34px 20px;text-align:center;background:#fbfdff;cursor:pointer}
+  .drop.drag{border-color:var(--accent);background:#eef7f8}
+  button,.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+  button:hover,.btn:hover{background:var(--accent2)} button.secondary,.btn.secondary{background:#e7eef3;color:var(--ink)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .muted{color:var(--muted);font-size:14px;line-height:1.55}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+  .kpi{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfdff}
+  .kpi b{font-size:22px;display:block}.kpi span{color:var(--muted);font-size:13px}
+  .score{font-size:52px;font-weight:800;line-height:1}
+  .finding{border-left:5px solid var(--low);padding:12px 16px;margin:12px 0;background:#fbfdff;border-radius:0 10px 10px 0}
+  .finding.high{border-color:var(--high)} .finding.medium{border-color:var(--med)}
+  .finding h3{margin:0 0 6px;font-size:17px}.finding ul{margin:8px 0;padding-left:20px;color:#33475c}
+  .fix{background:#eef7f8;border-radius:8px;padding:10px 12px;margin-top:8px}
+  label.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  input[type=text]{padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+  .hidden{display:none} .sample-tag{background:#fff3cd;border:1px solid #e6cf7a;border-radius:8px;padding:8px 12px;font-size:14px}
+  footer{color:var(--muted);font-size:13px;padding:10px 20px 34px;max-width:980px;margin:0 auto;line-height:1.6}
+  @media print{header,.no-print{display:none}body{background:#fff}.card{border:0;padding:6px 0}.wrap{padding:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>AdCheck Report</h1>
+  <p>Turn a Meta Ads Manager CSV export into a clean audit report in minutes — wasted spend, creative fatigue, cost outliers, structure score and a Pixel/CAPI checklist. No ad-account connection needed. <strong>Your ad data never leaves your browser.</strong></p>
+</header>
+<div class="wrap">
+
+  <div class="card no-print">
+    <h2 style="margin-top:0">1. Upload your Ads Manager export</h2>
+    <div class="drop" id="drop">
+      <p style="margin:0 0 8px"><strong>Drag &amp; drop your CSV here</strong> or click to choose a file</p>
+      <p class="muted" style="margin:0">Campaign, ad set or ad level export works. Columns are matched automatically.</p>
+      <input type="file" id="file" accept=".csv,text/csv" class="hidden">
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="secondary" id="sampleBtn">Try the sample data</button>
+      <a class="btn secondary" href="sample-ads-manager-export.csv" download>Download sample CSV</a>
+    </div>
+    <p class="muted"><strong>How to export:</strong> Ads Manager → select date range → Columns: Performance (include Amount spent, Impressions, Frequency, Link clicks, CTR, Results, Cost per result) → Export → Export table data (.csv).</p>
+    <div class="row">
+      <label>Report prepared by <input type="text" id="brand" placeholder="Your name / agency (optional)"></label>
+      <label>Client / account <input type="text" id="client" placeholder="Client name (optional)"></label>
+    </div>
+    <p id="error" style="color:var(--high);font-weight:600"></p>
+  </div>
+
+  <div id="report" class="hidden">
+    <div class="card">
+      <p id="sampleTag" class="sample-tag hidden">This report uses <strong>sample data</strong> for demonstration — not a real ad account.</p>
+      <h2 id="reportTitle" style="margin:4px 0">Meta Ads Audit Report</h2>
+      <p class="muted" id="reportMeta"></p>
+      <div class="row" style="align-items:flex-end;gap:26px">
+        <div><div class="score" id="score">–</div><span class="muted">Structure score / 100</span></div>
+        <div><div class="score" id="wasted" style="color:var(--high)">–</div><span class="muted">Wasted spend (zero results)</span></div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div id="findings"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">Pixel / CAPI checklist</h2>
+      <p class="muted">Tick what is true in Events Manager. Anything unticked becomes a fix item in the report.</p>
+      <div id="checklist"></div>
+      <p><strong>Tracking score: <span id="trackScore">0/6</span></strong></p>
+      <div id="trackFixes"></div>
+    </div>
+
+    <div class="card no-print">
+      <button onclick="window.print()">Print / Save as PDF</button>
+      <p class="muted">Use your browser's print dialog and choose “Save as PDF” to send this report to a client.</p>
+    </div>
+  </div>
+</div>
+<footer>
+  AdCheck Report is an independent tool and is not affiliated with or endorsed by Meta Platforms, Inc.
+  Findings are rules-based checks on the data you provide — verify before making budget decisions. No results are guaranteed.
+</footer>
+
+<script src="app.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const drop = $('drop'), fileInput = $('file');
+let isSample = false;
+
+drop.addEventListener('click', () => fileInput.click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('drag'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('drag');
+  const f = e.dataTransfer.files[0]; if (f) readFile(f); });
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) readFile(fileInput.files[0]); });
+$('sampleBtn').addEventListener('click', async () => {
+  const text = await (await fetch('sample-ads-manager-export.csv')).text();
+  isSample = true; render(text);
+});
+function readFile(f){ isSample = false; f.text().then(render).catch(()=> $('error').textContent='Could not read that file.'); }
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function render(csvText){
+  $('error').textContent = '';
+  const { rows, report, map } = AdCheck.analyze(csvText);
+  if (!rows.length || !map.spend) {
+    $('error').textContent = 'No usable rows found. Make sure the CSV includes an "Amount spent" column (see export steps above).';
+    return;
+  }
+  const t = report.totals, m = AdCheck.money;
+  $('report').classList.remove('hidden');
+  $('sampleTag').classList.toggle('hidden', !isSample);
+  const brand = $('brand').value.trim(), client = $('client').value.trim();
+  $('reportTitle').textContent = 'Meta Ads Audit Report' + (client ? ' — ' + client : '');
+  $('reportMeta').textContent = (brand ? 'Prepared by ' + brand + ' · ' : '') +
+    new Date().toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'}) +
+    ' · ' + t.rows + ' rows analysed · data processed locally in your browser';
+  $('score').textContent = report.score;
+  $('score').style.color = report.score >= 75 ? 'var(--good)' : report.score >= 50 ? 'var(--med)' : 'var(--high)';
+  $('wasted').textContent = m(report.wastedTotal);
+  $('kpis').innerHTML = [
+    [m(t.spend),'Total spend'],[t.results.toLocaleString(),'Results'],
+    [t.avgCPA ? m(t.avgCPA) : '—','Avg cost / result'],
+    [t.avgCTR.toFixed(2)+'%','Avg CTR'],[m(t.avgCPM),'Avg CPM'],
+    [t.impressions.toLocaleString(),'Impressions']
+  ].map(([v,l]) => '<div class="kpi"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+  $('findings').innerHTML = report.findings.length
+    ? report.findings.map(f =>
+        '<div class="finding '+f.severity+'"><h3>'+esc(f.title)+'</h3><p class="muted">'+esc(f.detail)+'</p>' +
+        (f.items.length ? '<ul>'+f.items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>' : '') +
+        '<div class="fix"><strong>Fix:</strong> '+esc(f.fix)+'</div></div>').join('')
+    : '<p>No major issues found in this data. Keep testing new creative and re-check tracking monthly.</p>';
+  $('report').scrollIntoView({behavior:'smooth'});
+}
+
+// Checklist
+const answers = {};
+$('checklist').innerHTML = AdCheck.CHECKLIST.map(c =>
+  '<label class="check"><input type="checkbox" data-id="'+c.id+'"><span>'+esc(c.q)+'</span></label>').join('');
+document.querySelectorAll('#checklist input').forEach(cb => cb.addEventListener('change', () => {
+  answers[cb.dataset.id] = cb.checked; updateChecklist();
+}));
+function updateChecklist(){
+  const r = AdCheck.checklistScore(answers);
+  $('trackScore').textContent = r.yes + '/' + r.total + ' (' + r.score + '%)';
+  $('trackFixes').innerHTML = r.fixes.map(c =>
+    '<div class="finding medium"><h3>Fix: '+esc(c.q)+'</h3><div class="fix">'+esc(c.fix)+'</div></div>').join('');
+}
+updateChecklist();
+</script>
+</body>
+</html>
