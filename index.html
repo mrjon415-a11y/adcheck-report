@@ -39,14 +39,21 @@
   .plan .price{font-size:26px;font-weight:800;margin:6px 0}
   .plan ul{margin:8px 0 14px;padding-left:18px;color:#33475c;line-height:1.6}
   button:disabled{background:#b9ccd8;cursor:not-allowed}
+  header .price-line{margin-top:10px;font-weight:700}
+  .compare{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  .compare th,.compare td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;line-height:1.5}
+  .compare th{background:#eef7f8}
+  .compare td:first-child{font-weight:700;white-space:nowrap}
+  .compare-wrap{overflow-x:auto}
   footer{color:var(--muted);font-size:13px;padding:10px 20px 34px;max-width:980px;margin:0 auto;line-height:1.6}
   @media print{header,.no-print{display:none}body{background:#fff}.card{border:0;padding:6px 0}.wrap{padding:0}}
 </style>
 </head>
 <body>
 <header>
-  <h1>AdCheck Report</h1>
-  <p>Turn a Meta Ads Manager CSV export into a clean audit report in minutes — wasted spend, creative fatigue, cost outliers, structure score and a Pixel/CAPI checklist. No ad-account connection needed. <strong>Your ad data never leaves your browser.</strong></p>
+  <h1>Your Meta ads are spending. Do you know where the money is leaking?</h1>
+  <p>Upload one Ads Manager CSV and get an audit decision in minutes — wasted spend on zero-result ads, tired creative, cost outliers and a Pixel/CAPI fix list. No ad-account access, no API setup, and <strong>your data never leaves your browser.</strong></p>
+  <p class="price-line">$12/month flat for unlimited client reports — less than one client on per-client reporting tools.</p>
 </header>
 <div class="wrap">
 
@@ -111,6 +118,21 @@
     </div>
   </div>
 
+  <div class="card no-print" id="compare">
+    <h2 style="margin-top:0">Why not a per-client reporting tool?</h2>
+    <div class="compare-wrap">
+    <table class="compare">
+      <tr><th></th><th>AdCheck Report</th><th>Per-client reporting tools*</th></tr>
+      <tr><td>Price</td><td><strong>$12/month flat, unlimited clients</strong></td><td>AgencyAnalytics from $20/client/month; DashThis from $44/month; Swydo from €62–69/month</td></tr>
+      <tr><td>Setup</td><td>CSV upload, no account access</td><td>API connection + client permissions</td></tr>
+      <tr><td>Output</td><td>Audit decision: what is wasting money + fix list</td><td>Dashboard of numbers</td></tr>
+      <tr><td>Tracking check</td><td>Pixel/CAPI checklist included</td><td>Usually separate</td></tr>
+      <tr><td>Data</td><td>Stays in your browser</td><td>Sent to their servers</td></tr>
+    </table>
+    </div>
+    <p class="muted">* Competitor prices checked 2026-12-14 from public pricing roundups. Honest limit: AdCheck is manual CSV for now — no scheduled auto-reports yet.</p>
+  </div>
+
   <div class="card no-print" id="pricing">
     <h2 style="margin-top:0">Pricing</h2>
     <div class="pricing">
@@ -132,6 +154,7 @@
           <li>Everything in Free</li>
           <li>No free footer on reports</li>
           <li>White-label: agency, client &amp; logo text</li>
+          <li>Flat price — unlimited client reports</li>
           <li>License key delivered by Polar</li>
         </ul>
         <button disabled>Checkout opening soon</button>
